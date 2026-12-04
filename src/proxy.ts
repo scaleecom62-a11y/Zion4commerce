@@ -10,6 +10,8 @@ const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 // single-segment paths are answered here, before rendering. The list of published
 // page addresses is cached per instance for a minute.
 const BUILT_IN = new Set(DEFAULT_SITE.pages.map((p) => p.slug));
+// Fixed pages that live in code, not in the editor's page list.
+const CODE_PAGES = new Set(["zionamazon-privacy"]);
 let known: { slugs: Set<string>; at: number } | null = null;
 
 async function publishedSlugs(): Promise<Set<string>> {
@@ -61,7 +63,7 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith("/admin") || pathname.startsWith("/auth")) return refreshSession(request);
 
   const slug = pathname.slice(1);
-  if (slug && !slug.includes("/") && !(await publishedSlugs()).has(slug)) {
+  if (slug && !slug.includes("/") && !CODE_PAGES.has(slug) && !(await publishedSlugs()).has(slug)) {
     return NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });
   }
   return NextResponse.next();

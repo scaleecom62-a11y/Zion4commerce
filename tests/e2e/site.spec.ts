@@ -44,3 +44,14 @@ test("Zion4TikTok app page is linked from the header and lists the app's feature
   }
   await expect(page.locator("footer address")).toContainText("8 The Green, Ste B");
 });
+
+test("ZionAmazon privacy policy is public, titled correctly and links its addresses", async ({ page }) => {
+  const res = await page.goto("/zionamazon-privacy");
+  expect(res?.status()).toBe(200);
+  await expect(page).toHaveTitle("ZionAmazon Privacy Policy | Zion4commerce");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("ZionAmazon Privacy Policy");
+  await expect(page.getByText("ZION4DIGITAL LLP (Zion4commerce)")).toBeVisible();
+  await expect(page.locator("article h2")).toHaveCount(13);
+  await expect(page.locator('article a[href="https://app.zion4commerce.com"]')).toHaveText("https://app.zion4commerce.com");
+  await expect(page.locator('article a[href="mailto:arjun@zion4commerce.com"]')).toHaveCount(2);
+});
